@@ -1,5 +1,15 @@
 iac/.terraform*
+iac/.terraform.lock*
+*.tfstate
+*.tfstate.*
+
+# Ignore Terraform lock file? 
 iac/.terraform.lock.hcl
+
+# Sensitive files
+*.pem
+*.key
+
 # Angular specific
 /dist/
 /out-tsc/
