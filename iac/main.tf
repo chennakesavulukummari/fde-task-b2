@@ -185,3 +185,105 @@ resource "aws_route" "private_nat" {
   destination_cidr_block = "0.0.0.0/0"
   nat_gateway_id         = aws_nat_gateway.jobportal.id
 }
+
+# Create Bastion Security Group
+/*
+variable "admin_ip" {
+  description = "Your public IP address in CIDR notation"
+  type        = string
+  # Example: "203.0.113.10/32"
+}
+*/
+
+resource "aws_security_group" "bastion" {
+  name        = "cloudbinary-dev-jobportal-bastion-sg"
+  description = "Allow RDP from trusted administrator IP"
+  vpc_id      = aws_vpc.jobportal.id
+
+  ingress {
+    description = "RDP from administrator IP"
+    from_port   = 3389
+    to_port     = 3389
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  egress {
+    description = "Outbound traffic"
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  tags = {
+    Name        = "cloudbinary-dev-jobportal-bastion-sg"
+    Environment = "dev"
+    Application = "Job Portal"
+    ManagedBy   = "terraform"
+  }
+}
+
+# Create a Windows Server AMI lookup
+
+data "aws_ssm_parameter" "windows_ami" {
+  name = "/aws/service/ami-windows-latest/Windows_Server-2022-English-Full-Base"
+}
+
+# Create the Windows Bastion EC2 instance
+resource "aws_instance" "bastion" {
+  ami                         = data.aws_ssm_parameter.windows_ami.value
+  instance_type               = var.bastion_instance_type
+  subnet_id                   = aws_subnet.public[0].id
+  vpc_security_group_ids      = [aws_security_group.bastion.id]
+  key_name                    = aws_key_pair.bastion.key_name
+  associate_public_ip_address = true
+
+  root_block_device {
+    volume_size           = 50
+    volume_type           = "gp3"
+    encrypted             = true
+    delete_on_termination = true
+  }
+
+  metadata_options {
+    http_endpoint = "enabled"
+    http_tokens   = "required"
+  }
+
+  tags = {
+    Name        = "cloudbinary-dev-jobportal-windows-bastion"
+    Environment = "dev"
+    Application = "Job Portal"
+    Role        = "Bastion"
+    ManagedBy   = "terraform"
+  }
+}
+
+# SSHkeys
+
+# Generate RSA private key
+resource "tls_private_key" "bastion" {
+  algorithm = "RSA"
+  rsa_bits  = 4096
+}
+
+# Register public key in AWS
+resource "aws_key_pair" "bastion" {
+  key_name   = "cloudbinary-dev-jobportal-key"
+  public_key = tls_private_key.bastion.public_key_openssh
+
+  tags = {
+    Name        = "cloudbinary-dev-jobportal-key"
+    Environment = "dev"
+    Application = "Job Portal"
+    ManagedBy   = "terraform"
+  }
+}
+
+# Save private key locally
+resource "local_sensitive_file" "bastion_private_key" {
+  content         = tls_private_key.bastion.private_key_pem
+  filename        = "${path.module}/keys/cloudbinary-dev-jobportal.pem"
+  file_permission = "0600"
+}

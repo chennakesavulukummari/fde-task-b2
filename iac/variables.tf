@@ -69,3 +69,9 @@ output "db_subnet_ids" {
     subnet.id if subnet.tags["Tier"] == "database"
   ]
 }
+
+variable "bastion_instance_type" {
+  description = "Windows Bastion instance type"
+  type        = string
+  default     = "t3.medium"
+}
