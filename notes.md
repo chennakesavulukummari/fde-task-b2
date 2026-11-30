@@ -22,6 +22,21 @@ Application : Job Portal
 CostCenter : CC-2026
 ManagedBy : Console
 
+cloudbinary-dev-us-east-1-jobportal-gui-public-subnet-01
+
+cloudbinary-dev-us-east-1-jobportal-gui-public-subnet-02
+
+cloudbinary-dev-us-east-1-jobportal-gui-private-subnet-01
+
+cloudbinary-dev-us-east-1-jobportal-gui-private-subnet-02
+
+cloudbinary-dev-us-east-1-jobportal-gui-private-subnet-03
+
+cloudbinary-dev-us-east-1-jobportal-gui-private-subnet-04
+
+cloudbinary-dev-us-east-1-jobportal-gui-private-subnet-05
+
+cloudbinary-dev-us-east-1-jobportal-gui-private-subnet-06
 
 IPV4 : 
 
@@ -49,3 +64,14 @@ IPv4: ? 49.43.228.147
 Private : Free
 
 ISP : 1700 - 
+
+
+
+####
+
+
+Public Route Table – associated with both public subnets.
+
+Private Route Table – associated with all six private subnets (Web, App and Database).
+
+
