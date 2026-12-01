@@ -49,26 +49,26 @@ output "private_subnet_ids" {
   }
 }
 
-output "web_subnet_ids" {
-  value = [
-    for key, subnet in aws_subnet.private :
-    subnet.id if subnet.tags["Tier"] == "web"
-  ]
-}
+# output "web_subnet_ids" {
+#   value = [
+#     for key, subnet in aws_subnet.private :
+#     subnet.id if subnet.tags["Tier"] == "web"
+#   ]
+# }
 
-output "app_subnet_ids" {
-  value = [
-    for key, subnet in aws_subnet.private :
-    subnet.id if subnet.tags["Tier"] == "app"
-  ]
-}
+# output "app_subnet_ids" {
+#   value = [
+#     for key, subnet in aws_subnet.private :
+#     subnet.id if subnet.tags["Tier"] == "app"
+#   ]
+# }
 
-output "db_subnet_ids" {
-  value = [
-    for key, subnet in aws_subnet.private :
-    subnet.id if subnet.tags["Tier"] == "database"
-  ]
-}
+# output "db_subnet_ids" {
+#   value = [
+#     for key, subnet in aws_subnet.private :
+#     subnet.id if subnet.tags["Tier"] == "database"
+#   ]
+# }
 
 variable "bastion_instance_type" {
   description = "Windows Bastion instance type"
