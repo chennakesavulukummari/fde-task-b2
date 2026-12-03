@@ -1,0 +1,36 @@
+version: 0.2
+# Layer-3 UI CodeBuild Job - Validate & package UI static files, upload to S3, deploy to Layer-2 UI ASG, and smoke test ALB.
+
+env:
+  shell: bash
+  variables:
+    AWS_REGION: "us-east-1"
+    ENVIRONMENT: "dev"
+    APPLICATION: "jobportal"
+    ARTIFACT_BUCKET: "cloudbinary-dev-jobportal-tfstate-2026"
+    RELEASE: "latest"
+
+phases:
+  install:
+    runtime-versions:
+      nodejs: 20
+      python: 3.12
+    commands:
+      - aws --version
+      - node --version
+      - python3 --version
+
+  pre_build:
+    commands:
+      - echo "== Step 1 - Validating and Packaging UI Artifact =="
+      - bash jobportal-application/scripts/build-ui.sh
+
+  build:
+    commands:
+      - echo "== Step 2 - Deploying UI to Layer-2 UI Auto Scaling Group via SSM =="
+      - bash jobportal-application/scripts/deploy-ui.sh
+
+  post_build:
+    commands:
+      - echo "== Step 3 - Running End-to-End Smoke Test via Layer-2 ALB =="
+      - bash jobportal-application/scripts/smoke-test.sh

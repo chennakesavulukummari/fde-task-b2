@@ -1,0 +1,29 @@
+version: 0.2
+# Layer-3 API CodeBuild Job - Validate & package FastAPI app, upload to S3, and deploy to Layer-2 API ASG.
+
+env:
+  shell: bash
+  variables:
+    AWS_REGION: "us-east-1"
+    ENVIRONMENT: "dev"
+    APPLICATION: "jobportal"
+    ARTIFACT_BUCKET: "cloudbinary-dev-jobportal-tfstate-2026"
+    RELEASE: "latest"
+
+phases:
+  install:
+    runtime-versions:
+      python: 3.12
+    commands:
+      - aws --version
+      - python3 --version
+
+  pre_build:
+    commands:
+      - echo "== Step 1 - Validating and Packaging API Artifact =="
+      - bash jobportal-application/scripts/build-api.sh
+
+  build:
+    commands:
+      - echo "== Step 2 - Deploying FastAPI to Layer-2 API Auto Scaling Group via SSM =="
+      - bash jobportal-application/scripts/deploy-api.sh

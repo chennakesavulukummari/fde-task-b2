@@ -5,6 +5,6 @@ terraform {
     region  = "us-east-1"
     encrypt = true
     #use_lockfile = true
-    profile = "svc-iac-demo"
+    #profile = "svc-iac-demo"
   }
 }

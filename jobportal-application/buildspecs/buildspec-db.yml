@@ -1,0 +1,29 @@
+version: 0.2
+# Layer-3 Database CodeBuild Job - Validate & package db/init.sql, upload to S3, and apply to Layer-2 RDS MySQL.
+
+env:
+  shell: bash
+  variables:
+    AWS_REGION: "us-east-1"
+    ENVIRONMENT: "dev"
+    APPLICATION: "jobportal"
+    ARTIFACT_BUCKET: "cloudbinary-dev-jobportal-tfstate-2026"
+    RELEASE: "latest"
+
+phases:
+  install:
+    runtime-versions:
+      python: 3.12
+    commands:
+      - aws --version
+      - python3 --version
+
+  pre_build:
+    commands:
+      - echo "== Step 1 - Validating and Packaging DB Artifact =="
+      - bash jobportal-application/scripts/build-db.sh
+
+  build:
+    commands:
+      - echo "== Step 2 - Applying DB Schema to Layer-2 RDS MySQL via SSM =="
+      - bash jobportal-application/scripts/deploy-db.sh

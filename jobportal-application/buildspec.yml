@@ -1,0 +1,40 @@
+version: 0.2
+# Default Layer-3 CodeBuild entry point (builds & deploys DB -> API -> UI onto Layer-2 Infrastructure).
+
+env:
+  shell: bash
+  variables:
+    AWS_REGION: "us-east-1"
+    ENVIRONMENT: "dev"
+    APPLICATION: "jobportal"
+    ARTIFACT_BUCKET: "cloudbinary-dev-jobportal-tfstate-2026"
+    RELEASE: "latest"
+
+phases:
+  install:
+    runtime-versions:
+      nodejs: 20
+      python: 3.12
+    commands:
+      - aws --version
+      - node --version
+      - python3 --version
+
+  pre_build:
+    commands:
+      - echo "== Step 1 - Building DB, API, and UI Artifacts =="
+      - bash jobportal-application/scripts/build-db.sh
+      - bash jobportal-application/scripts/build-api.sh
+      - bash jobportal-application/scripts/build-ui.sh
+
+  build:
+    commands:
+      - echo "== Step 2 - Deploying DB -> API -> UI onto Layer-2 Infrastructure =="
+      - bash jobportal-application/scripts/deploy-db.sh
+      - bash jobportal-application/scripts/deploy-api.sh
+      - bash jobportal-application/scripts/deploy-ui.sh
+
+  post_build:
+    commands:
+      - echo "== Step 3 - End-to-End Validation via Layer-2 ALB =="
+      - bash jobportal-application/scripts/smoke-test.sh

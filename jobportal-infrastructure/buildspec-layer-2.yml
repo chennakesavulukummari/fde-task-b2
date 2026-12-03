@@ -1,0 +1,44 @@
+version: 0.2
+# Layer-2 Infrastructure (Application Infra - ALB, Target Groups, UI/API ASGs, RDS MySQL, SGs, IAM)
+
+env:
+  shell: bash
+  variables:
+    TF_VERSION: "1.9.8"
+    TF_IN_AUTOMATION: "true"
+    TF_INPUT: "false"
+    AWS_REGION: "us-east-1"
+
+phases:
+  install:
+    commands:
+      - echo "Installing Terraform v${TF_VERSION}..."
+      - curl -sSL "https://releases.hashicorp.com/terraform/${TF_VERSION}/terraform_${TF_VERSION}_linux_amd64.zip" -o /tmp/terraform.zip
+      - unzip -q -o /tmp/terraform.zip -d /usr/local/bin/
+      - rm -f /tmp/terraform.zip
+      - terraform version
+
+  pre_build:
+    commands:
+      - echo "Validating AWS identity and preparing Layer-2 Terraform..."
+      - aws sts get-caller-identity
+      - cd jobportal-infrastructure/
+      - |
+        if [ -n "${CODEBUILD_BUILD_ID:-}" ]; then
+          sed -i '/profile[[:space:]]*=/d' backend.tf providers.tf
+        fi
+      - terraform fmt -check -recursive || true
+      - terraform init
+
+  build:
+    commands:
+      - echo "Validating and planning Layer-2 Application Infrastructure..."
+      - terraform validate
+      - terraform plan -out=tfplan
+      - echo "Applying Layer-2 Application Infrastructure..."
+      - terraform apply -auto-approve tfplan
+
+  post_build:
+    commands:
+      - echo "Layer-2 Terraform outputs"
+      - terraform output || true
